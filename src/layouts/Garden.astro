@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Footer from '../components/chrome/Footer.astro';
+import { MOVED_LINES, MOVED_WAIT } from '../lib/moved';
 
 interface Props {
   title?: string;
@@ -10,6 +11,10 @@ interface Props {
   ogImageSlug?: string;
   ogType?: 'website' | 'article';
   canonicalUrl?: string;
+  /** Where this page now lives, as a whole address (the handover to metalogue). */
+  movedTo?: string;
+  /** Send the reader on after a moment. Without it the page stays and only says where the garden went. */
+  send?: boolean;
 }
 
 const {
@@ -19,6 +24,8 @@ const {
   ogImageSlug,
   ogType = 'website',
   canonicalUrl,
+  movedTo,
+  send = false,
 } = Astro.props;
 
 const siteUrl = 'https://9scorp4.github.io';
@@ -64,13 +71,20 @@ const fullImageUrl = `${siteUrl}${ogImagePath}`;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullImageUrl} />
 
-    {canonicalUrl && <link rel="canonical" href={fullUrl} />}
+    {/* A page that has moved names its new address as the one to keep, and sends the reader on. */}
+    {movedTo && send
+      ? <Fragment><link rel="canonical" href={movedTo.split('#')[0]} /><meta http-equiv="refresh" content={`${MOVED_WAIT}; url=${movedTo}`} /></Fragment>
+      : canonicalUrl && <link rel="canonical" href={fullUrl} />}
 
     <!-- RSS feed -->
     <link rel="alternate" type="application/rss+xml" title="un jardín cibernético" href="/feed.xml" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
+    {movedTo && (() => {
+      const [before, after] = (send ? MOVED_LINES.page : MOVED_LINES.home).split('{here}');
+      return <p class="moved">{before}<a href={movedTo}>{send ? MOVED_LINES.pageLink : MOVED_LINES.homeLink}</a>{after}</p>;
+    })()}
     <slot />
     <div class="garden-footer-wrapper">
       <Footer />
@@ -107,6 +121,24 @@ const fullImageUrl = `${siteUrl}${ogImagePath}`;
 </html>
 
 <style>
+  /* The handover's line: quiet, at the head of the page, in the garden's own ink. */
+  .moved {
+    margin: 0;
+    padding: var(--rhythm) var(--rhythm-lg);
+    border-bottom: 1px solid var(--paper-line);
+    background: var(--paper-deep);
+    font-family: var(--font-serif);
+    font-size: 0.944rem;
+    font-style: italic;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .moved a {
+    color: var(--fern);
+  }
+
   .garden-footer-wrapper {
     max-width: 800px;
     margin: 0 auto;

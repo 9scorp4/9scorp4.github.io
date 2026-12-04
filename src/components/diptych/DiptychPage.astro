@@ -14,6 +14,7 @@ import DiptychColophon from './DiptychColophon.astro';
 import ReturnMarker from './ReturnMarker.astro';
 import SeriesHeader from './SeriesHeader.astro';
 import SeriesNav from './SeriesNav.astro';
+import { journalMovedTo } from '../../lib/moved';
 
 interface SeriesContext {
   seriesTitle: string;
@@ -63,6 +64,8 @@ const jsonLd = JSON.stringify({
   ogType="article"
   ogImageSlug={slug}
   canonicalUrl={canonicalUrl}
+  movedTo={journalMovedTo(slug)}
+  send
 >
   <script type="application/ld+json" set:html={jsonLd} />
   <main id="main" class="diptych">

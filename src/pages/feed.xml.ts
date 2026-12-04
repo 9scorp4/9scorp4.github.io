@@ -4,6 +4,7 @@ import type { APIContext } from 'astro';
 import MarkdownIt from 'markdown-it';
 import sanitizeHtml from 'sanitize-html';
 import { extractSlug } from '../lib/journal-slug.ts';
+import { METALOGUE, MOVED_LINES } from '../lib/moved.ts';
 
 type AhoraLookups = {
   journal: Map<string, CollectionEntry<'journal'>>;
@@ -212,8 +213,17 @@ export async function GET(context: APIContext) {
     }),
   }));
 
+  // Where the journal went (the handover to metalogue, 2026-12-03). The feed goes on: the now has not moved.
+  const moved: FeedItem = {
+    title: MOVED_LINES.feedTitle,
+    pubDate: new Date('2026-12-03T12:00:00Z'),
+    description: MOVED_LINES.feedBody,
+    link: METALOGUE,
+    content: sanitizeHtml(md.render(MOVED_LINES.feedBody.replace(/https:\/\/\S+/g, (address) => (address.endsWith('.') ? `<${address.slice(0, -1)}>.` : `<${address}>`)))),
+  };
+
   // Ahora first in spread so it wins ties (same-day entries)
-  const allItems = [...ahoraItems, ...journalItems]
+  const allItems = [moved, ...ahoraItems, ...journalItems]
     .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 
   return rss({
