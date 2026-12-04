@@ -9,6 +9,7 @@ import type { CollectionEntry } from 'astro:content';
 import DiptychPage from '../../components/diptych/DiptychPage.astro';
 import Garden from '../../layouts/Garden.astro';
 import { resolveWikilinks } from '../../lib/resolve-wikilinks.ts';
+import { journalMovedTo } from '../../lib/moved';
 
 export async function getStaticPaths() {
   const entries = await getCollection('journal', ({ data }) => !data.draft);
@@ -148,6 +149,8 @@ const jsonLd = JSON.stringify({
     ogType="article"
     ogImageSlug={slug}
     canonicalUrl={canonicalUrl}
+    movedTo={journalMovedTo(slug)}
+    send
   >
     <script type="application/ld+json" set:html={jsonLd} />
     <main id="main" class="article-page">

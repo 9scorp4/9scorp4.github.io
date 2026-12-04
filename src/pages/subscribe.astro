@@ -1,11 +1,14 @@
 ---
 import Garden from '../layouts/Garden.astro';
+import { SUBSCRIBE_MOVED_TO } from '../lib/moved';
 ---
 
 <Garden
   title="subscribe — un jardín cibernético"
   description="how to follow the field journal"
   canonicalUrl="/subscribe/"
+  movedTo={SUBSCRIBE_MOVED_TO}
+  send
 >
   <main id="main" class="subscribe-page">
     <article>

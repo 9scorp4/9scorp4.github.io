@@ -12,6 +12,7 @@ import Specimen from '../components/cards/Specimen.astro';
 import SpecimenModal from '../components/interactive/SpecimenModal.astro';
 import Library from '../components/interactive/Library.astro';
 import VisitorsBook from '../components/interactive/VisitorsBook.astro';
+import { METALOGUE } from '../lib/moved';
 
 // Helper to extract slug from entry id (Astro v6 glob loader uses "folder/index" as id)
 function getSlug(entry: CollectionEntry<'journal'>): string {
@@ -129,7 +130,7 @@ const libraryAuthors = [
 ];
 ---
 
-<Garden>
+<Garden movedTo={METALOGUE}>
   <main id="main" class="garden">
     <StationHeader />
 
